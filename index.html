@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geovisor de municipios declarados en desastre · Estado de carpetas · GAD Santa Cruz</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--ink:#18261e;--mute:#5a6b61;--line:#d6ded9;--g:#1e6b3a;--bg:#f3f6f4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;background:#fff;border-bottom:3px solid var(--g)}
+.top img{height:32px;width:auto;display:block}
+#hero{position:relative;height:calc(100dvh - 59px - env(safe-area-inset-top,0px));min-height:460px}
+#map{position:absolute;inset:0;background:#e6ece8}
+.card,.lg{position:absolute;z-index:500;background:rgba(255,255,255,.96);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.card{top:10px;left:10px;width:min(350px,calc(100% - 70px));padding:10px 12px;max-height:calc(100% - 20px);overflow:auto}
+.card h1{font-size:1rem;line-height:1.25;margin:0;color:var(--g)}
+.card .sub{font-size:.78rem;color:var(--mute);margin:2px 0 6px}
+.corte{display:inline-block;font-size:.74rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.card details{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.card summary{cursor:pointer;font-weight:650;font-size:.86rem}
+.card dl{margin:6px 0 0;font-size:.8rem}
+.card dt{color:var(--mute);font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;margin-top:5px}
+.card dd{margin:0}
+.lg{left:10px;bottom:24px;padding:6px 10px;font-size:.78rem;max-width:calc(100% - 20px)}
+.lg summary{cursor:pointer;font-weight:650}
+.lg button{all:unset;display:flex;gap:7px;align-items:center;width:100%;padding:3px 0;cursor:pointer;box-sizing:border-box}
+.lg button[aria-pressed=true]{font-weight:700;text-decoration:underline}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.3);flex:none}
+.lg small{display:block;color:var(--mute);margin-top:3px;font-size:.68rem}
+.lbl{background:none;border:0;box-shadow:none;font-weight:650;font-size:.68rem;color:#0f2a1a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:0}
+.lbl:before{display:none}
+.leaflet-container{font:inherit}
+.leaflet-control-layers{font-size:.82rem}
+.leaflet-popup-content{font-size:.82rem;line-height:1.4;margin:10px 12px;max-height:48vh;overflow:auto}
+.leaflet-popup-content b{font-size:.9rem}
+.leaflet-popup-content hr{border:0;border-top:1px solid var(--line);margin:7px 0}
+.b{display:inline-flex;gap:5px;align-items:center;font-size:.76rem;font-weight:650;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.b i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.3)}
+.al{display:inline-block;font-size:.7rem;font-weight:650;border-radius:4px;padding:0 6px;background:#fff3d6;color:#7a4b00;border:1px solid #e0a030}
+.al.o{background:#ffe2c2;color:#7a3b00;border-color:#f0902b}
+.al.r{background:#fde4e4;color:#8a1f1f;border-color:#d64545}
+section.w{max-width:1180px;margin:0 auto;padding:20px 14px 4px}
+section.w h2{font-size:1.05rem;margin:0 0 10px;color:var(--g)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.kpi div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--g);border-radius:6px;padding:8px 10px}
+.kpi b{display:block;font-size:1.35rem;line-height:1.1}
+.kpi span{font-size:.72rem;color:var(--mute)}
+.pg{height:8px;background:#dfe6e1;border-radius:99px;overflow:hidden;margin:2px 0 6px}
+.pg div{height:100%;background:#2e9e5b}
+.pgt{font-size:.8rem;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:6px}
+.gc{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.8rem;display:block}
+.gc[aria-pressed=true]{border:2px solid var(--g);padding:9px 11px;background:#eef6f1}
+.gc[disabled]{opacity:.55;cursor:default}
+.gc:focus-visible,.exp button:focus-visible,td button:focus-visible,summary:focus-visible,.lg button:focus-visible{outline:2px solid #e07f10;outline-offset:2px}
+.gc h3{margin:0 0 4px;font-size:.88rem;color:var(--g)}
+.gc .n1{font-size:1.05rem;font-weight:700}
+.gc p{margin:2px 0}
+.knota{font-size:.72rem;color:var(--mute);margin:2px 0 10px}
+details.nt{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:8px;font-size:.8rem}
+details.nt summary{cursor:pointer;font-weight:650}
+details.nt li{margin:3px 0}
+.fil,.exp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fil input,.fil select{font:inherit;font-size:.88rem;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0;flex:1 1 160px}
+.exp button{font:inherit;font-size:.82rem;padding:6px 12px;border:1px solid var(--g);border-radius:6px;background:#fff;color:var(--g);cursor:pointer;font-weight:650}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:.82rem}
+th{background:var(--g);color:#fff;text-align:left;padding:8px 8px;font-weight:650}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mute);font-size:.72rem}
+td button{all:unset;cursor:pointer;font-weight:650;color:var(--g);text-decoration:underline}
+.dt{margin-top:4px;font-size:.76rem;font-weight:400}
+.dt summary{cursor:pointer;color:var(--mute)}
+.dt p{margin:4px 0}
+.vacio{padding:16px;color:var(--mute);background:#fff;border:1px solid var(--line)}
+#pr{display:none}
+footer{max-width:1180px;margin:0 auto;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 22px);font-size:.78rem;color:var(--mute)}
+footer p{margin:2px 0}
+@media(max-width:819px){
+ table,tbody,tr,td{display:block}thead{display:none}
+ tr{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:6px 10px}
+ td{border:0;padding:4px 0;display:grid;grid-template-columns:104px 1fr;gap:8px}
+ td:before{content:attr(data-l);color:var(--mute);font-size:.72rem;text-transform:uppercase}
+ table{border:0;background:none}
+}
+@media print{
+ #hero,.fil,.exp,.gc[disabled],.knota{display:none}
+ #pr{display:block;margin:0 0 10px;font-size:.85rem}#pr h1{font-size:1.1rem;color:var(--g);margin:0}
+ body{background:#fff}.gc{break-inside:avoid}
+ table{display:table;font-size:.7rem}thead{display:table-header-group}tbody{display:table-row-group}
+ tr{display:table-row;border:0;padding:0;margin:0;break-inside:avoid}
+ td{display:table-cell;padding:4px 5px;border-top:1px solid var(--line)}td:before{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo_gad.png" alt="Gobierno Autónomo Departamental de Santa Cruz">
+  <img src="logo_dgr.png" alt="Dirección de Gestión de Riesgos">
+</header>
+
+<section id="hero">
+  <div id="map" role="img" aria-label="Mapa de los 56 municipios de Santa Cruz según el estado de sus carpetas"></div>
+  <div class="card" id="card">
+    <h1 id="t"></h1>
+    <p class="sub" id="st"></p>
+    <span class="corte" id="corte"></span> <span class="corte" id="orig"></span>
+    <details id="dec"><summary id="decn"></summary><div id="decd"></div></details>
+  </div>
+  <details class="lg" id="lg" open><summary>Estado de carpeta</summary><div id="lgi"></div><small id="lgn"></small></details>
+</section>
+
+<div class="w" style="display:contents">
+<section class="w" id="consol">
+  <div id="pr"></div>
+  <h2>Consolidado</h2>
+  <div class="kpi" id="kpi"></div>
+  <div id="pgw"></div>
+  <div class="chips" id="chips"></div>
+  <div class="gs" id="gs"></div>
+  <p class="knota" id="kn"></p>
+  <details class="nt" id="nt"><summary>Notas metodológicas</summary><ul id="ntl"></ul></details>
+  <details class="nt" id="qc" hidden><summary id="qcs"></summary><ul id="qcl"></ul></details>
+</section>
+
+<section class="w" id="tabla">
+  <h2>Detalle de declaratorias y carpetas</h2>
+  <div class="fil">
+    <input id="q" type="search" placeholder="Buscar municipio" aria-label="Buscar municipio">
+    <select id="fp" aria-label="Filtrar por provincia"><option value="">Todas las provincias</option></select>
+  </div>
+  <div class="exp"><button id="bcsv">Descargar tabla (CSV)</button><button id="bprt">Imprimir / PDF</button></div>
+  <div id="tb"></div>
+</section>
+</div>
+
+<footer>
+  <p><b>Fuente:</b> Área EDAN - DGR</p>
+  <p><b>Elaboración:</b> Unidad de Análisis de Información de Riesgos y Emergencia - DGR</p>
+  <div id="fcapas"></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script>
+/* ===== ESTADOS (p = prioridad: gana el más atrasado) ===== */
+const ES = {
+  orden: {t: "En orden",         c: "#2e9e5b", i: "✔", p: 1},
+  proc:  {t: "En proceso",       c: "#f0902b", i: "◐", p: 2},
+  obs:   {t: "Observada",        c: "#d64545", i: "✖", p: 3},
+  noing: {t: "No ingresada",     c: "#4d5a63", i: "○", p: 4},
+  sin:   {t: "Sin declaratoria", c: "#c3cfc6", i: "–", p: 0}
+};
+const PK = ["sin", "orden", "proc", "obs", "noing"], EST4 = ["orden", "proc", "obs", "noing"];
+const GR = CONFIG.grupos.concat([{k: "otros", t: "Otros eventos o sin clasificar"}]);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const num = v => { const n = parseInt(String(v || "").replace(/\D/g, ""), 10); return isNaN(n) ? null : n; };
+const fmt = n => n === null || n === undefined ? "—" : n.toLocaleString("es");
+const clave = v => { v = norm(v); return v.startsWith("en orden") ? "orden" : v.startsWith("en proc") ? "proc" : v.startsWith("observ") ? "obs" : v.startsWith("no ingres") ? "noing" : null; };
+const grupoDe = v => { const s = norm(v), g = CONFIG.grupos.find(g => new RegExp(g.re).test(s)); return g ? g.k : "otros"; };
+const gT = k => GR.find(g => g.k === k).t;
+const badge = k => `<span class="b"><i style="background:${ES[k].c}"></i>${ES[k].i} ${ES[k].t}</span>`;
+const fecha = s => { s = String(s || "").trim(); let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (m) return new Date(+m[3], +m[2] - 1, +m[1]); m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const fd = d => d ? String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() : "";
+const HOY = new Date(new Date().setHours(0, 0, 0, 0));
+const dif = (a, b) => Math.round((b - a) / 864e5);
+
+function parseCSV(txt){
+  const rows = []; let r = [], f = "", q = false;
+  txt = txt.replace(/^\uFEFF/, "");
+  for (let i = 0; i < txt.length; i++){
+    const ch = txt[i];
+    if (q){ if (ch === '"'){ if (txt[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { r.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && txt[i+1] === "\n") i++; r.push(f); f = ""; rows.push(r); r = []; }
+    else f += ch;
+  }
+  if (f || r.length){ r.push(f); rows.push(r); }
+  const h = rows.shift().map(x => x.trim().toUpperCase());
+  return rows.filter(x => x.some(Boolean)).map(x => Object.fromEntries(h.map((k, i) => [k, (x[i] || "").trim()])));
+}
+async function cargarCSV(fuentes, clave){
+  for (const [u, n] of fuentes){
+    if (!u) continue;
+    try {
+      const r = await fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache: "no-store"});
+      if (r.ok){ const d = parseCSV(await r.text()); if (d.length && clave in d[0]) return {d, n}; }
+    } catch (e) {}
+  }
+  return {d: [], n: "ninguna"};
+}
+
+/* ===== ENCABEZADO Y DECRETOS ===== */
+$("t").textContent = CONFIG.titulo; $("st").textContent = CONFIG.subtitulo;
+const DS = CONFIG.decretos;
+$("decn").textContent = DS.length > 1 ? DS.length + " decretos departamentales" : DS[0].numero;
+$("decd").innerHTML = DS.map(D => {
+  const dias = D.venceISO ? Math.ceil((new Date(D.venceISO + "T23:59:59") - new Date()) / 864e5) : null;
+  return `<dl>${DS.length > 1 ? `<dt>Decreto</dt><dd><b>${esc(D.numero)}</b></dd>` : ""}<dt>Fecha</dt><dd>${esc(D.fecha)}</dd>
+  <dt>Vigencia</dt><dd>Hasta el ${esc(D.vigencia)}${dias === null ? "" : " · " + (dias >= 0 ? "quedan " + dias + " días" : "vencido")}</dd>
+  <dt>Objeto</dt><dd>${esc(D.objeto)}</dd><dt>Norma</dt><dd>${esc(D.norma)}</dd></dl>`; }).join("");
+$("ntl").innerHTML = CONFIG.notas.map(n => `<li>${esc(n)}</li>`).join("");
+if (innerWidth >= 820) $("dec").open = true; else $("lg").open = false;
+
+/* ===== MAPA ===== */
+const map = L.map("map", {zoomControl: false, attributionControl: true});
+L.control.zoom({position: "topright"}).addTo(map);
+const gris = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 14, attribution: "Tiles © Esri"}).addTo(map);
+const calles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 14, attribution: "© OpenStreetMap contributors"});
+const oscuro = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 14, attribution: "Tiles © Esri"});
+let fallos = 0, osc = false;   // si la base gris falla, pasa a OpenStreetMap
+gris.on("tileerror", () => { if (++fallos === 6 && map.hasLayer(gris)){ map.removeLayer(gris); calles.addTo(map); } });
+const ctl = L.control.layers({"Gris claro (Esri)": gris, "Calles (OpenStreetMap)": calles, "Oscuro (Esri)": oscuro}, {}, {position: "topright", collapsed: true}).addTo(map);
+map.on("baselayerchange", e => { osc = e.layer === oscuro; pintar(); });
+["card", "lg"].forEach(id => { L.DomEvent.disableClickPropagation($(id)); L.DomEvent.disableScrollPropagation($(id)); });
+
+/* ===== DATOS Y FILTROS ===== */
+const F = {est: null, grp: null, prov: "", q: ""};
+let capas = [], decl = [], quejas = [];
+const okPQ = m => (!F.prov || m.prov === F.prov) && (!F.q || norm(m.mun).includes(norm(F.q)));
+const okD = d => okPQ(d.m) && (!F.est || d.k === F.est) && (!F.grp || d.g === F.grp);
+const okM = m => okPQ(m) && (m.ds.length ? m.ds.some(okD) : (!F.grp && (!F.est || F.est === "sin")));
+const kM = m => { const ds = (F.est || F.grp) ? m.ds.filter(okD) : m.ds; return ds.length ? PK[Math.max(...ds.map(d => ES[d.k].p))] : "sin"; };
+
+function estilo(m){
+  const k = kM(m), dec = k !== "sin", on = okM(m);
+  return {color: dec ? (osc ? "#ffffff" : "#16301f") : (osc ? "#6b7a70" : "#8a9a8f"), weight: dec ? 1.5 : .6, fillColor: ES[k].c, fillOpacity: !on ? .1 : dec ? .88 : .6, opacity: on ? 1 : .35};
+}
+
+const AL = (CONFIG.alertas || [15, 5, 1]).slice().sort((a, b) => b - a);
+function vig(d){
+  if (!d.fv) return "";
+  const n = dif(HOY, d.fv);
+  if (n < 0) return ` <span class="al r">⛔ Vencida hace ${-n} d</span>`;
+  let lv = -1; AL.forEach((t, i) => { if (n <= t) lv = i; });
+  if (lv < 0) return ` <small>Quedan ${n} días</small>`;
+  const cl = lv === AL.length - 1 ? "r" : lv === 0 ? "" : "o";
+  return ` <span class="al ${cl}">⏳ ${n === 0 ? "Vence hoy" : n === 1 ? "Vence mañana" : "Vence en " + n + " días"}</span>`;
+}
+const ley = d => [d.ley, d.fp].filter(Boolean).join(", ") || "—";
+function ingreso(d){
+  if (d.fi) return esc(d.fi);
+  if (d.k !== "noing") return "—";
+  const f = fecha(d.fp);
+  return "Pendiente" + (f && dif(f, HOY) >= 0 ? ` <small>${dif(f, HOY)} días desde la promulgación</small>` : "");
+}
+const det = d => (d.af || d.nec) ? `<details class="dt"><summary>Afectaciones y necesidades</summary>${d.af ? `<p><b>Afectaciones:</b> ${esc(d.af)}</p>` : ""}${d.nec ? `<p><b>Necesidades principales:</b> ${esc(d.nec)}</p>` : ""}</details>` : "";
+
+function popup(m){
+  if (!m.ds.length) return `<b>${esc(m.mun)}</b><br>${esc(m.prov)}<br>${badge("sin")}`;
+  const ok = m.ds.filter(d => d.k === "orden").length, x = (t, v) => v ? `<br><b style="font-size:.78rem">${t}:</b> ${v}` : "";
+  return `<b>${esc(m.mun)}</b><br>${esc(m.prov)}<br>${m.ds.length} declaratoria${m.ds.length > 1 ? "s" : ""} · ${ok} de ${m.ds.length} carpeta${m.ds.length > 1 ? "s" : ""} en orden` +
+    m.ds.map(d => `<hr><b>${esc(gT(d.g))}</b>${d.ev ? " · " + esc(d.ev) : ""}<br>${badge(d.k)}` +
+      x("Comunidades afectadas", d.com !== null ? fmt(d.com) : "") + x("Familias afectadas", d.fa !== null ? fmt(d.fa) : "") + x("Familias damnificadas", d.fd !== null ? fmt(d.fd) : "") +
+      x("Afectaciones", esc(d.af)) + x("Necesidades principales", esc(d.nec)) + x("Norma", esc(ley(d))) + x("Vigencia", esc(d.vig) + vig(d)) +
+      x("Ingreso DGR", ingreso(d))).join("");
+}
+
+/* ===== CONSOLIDADO ===== */
+const suma = (a, k) => a.reduce((s, d) => s + (d[k] || 0), 0);
+function stats(a){ return {car: a.length, mun: new Set(a.map(d => d.m.cod)).size, com: suma(a, "com"), fa: suma(a, "fa"), fd: suma(a, "fd"), e: Object.fromEntries(EST4.map(k => [k, a.filter(d => d.k === k).length]))}; }
+const mini = e => EST4.map(k => `<span class="b" title="${ES[k].t}"><i style="background:${ES[k].c}"></i>${ES[k].i} ${e[k]}</span>`).join(" ");
+
+function consol(){
+  const base = decl.filter(d => d.m && okPQ(d.m)), s = stats(base);
+  $("kpi").innerHTML = [[s.mun, "Municipios declarados"], [s.car, "Carpetas (declaratorias)"], [s.com, "Comunidades afectadas"], [s.fa, "Familias afectadas"], [s.fd, "Familias damnificadas"]].map(x => `<div><b>${fmt(x[0])}</b><span>${x[1]}</span></div>`).join("");
+  const pc = s.car ? Math.round(100 * s.e.orden / s.car) : 0;
+  $("pgw").innerHTML = `<div class="pg" role="img" aria-label="${pc}% de carpetas en orden"><div style="width:${pc}%"></div></div><p class="pgt"><b>${s.e.orden} de ${s.car}</b> carpetas en orden (${pc}%)</p>`;
+  const conV = base.filter(d => d.fv), venc = conV.filter(d => dif(HOY, d.fv) < 0).length, prox = conV.filter(d => dif(HOY, d.fv) >= 0 && dif(HOY, d.fv) <= AL[0]).length;
+  $("chips").innerHTML = EST4.map(k => `<span class="b"><i style="background:${ES[k].c}"></i>${ES[k].i} ${ES[k].t}: ${s.e[k]}</span>`).join("") +
+    (conV.length ? ` <span class="al">⏳ Por vencer (${AL[0]} d o menos): ${prox}</span> <span class="al r">⛔ Vencidas: ${venc}</span>` : "");
+  $("gs").innerHTML = GR.filter(g => g.k !== "otros" || base.some(d => d.g === "otros")).map(g => {
+    const a = stats(base.filter(d => d.g === g.k));
+    return `<button class="gc" data-g="${g.k}" aria-pressed="${F.grp === g.k}" ${a.car ? "" : "disabled"}><h3>${esc(g.t)}</h3>` + (a.car ?
+      `<p class="n1">${a.car} carpeta${a.car > 1 ? "s" : ""} · ${a.mun} municipio${a.mun > 1 ? "s" : ""}</p><p>Comunidades afectadas: <b>${fmt(a.com)}</b></p><p>Familias afectadas: <b>${fmt(a.fa)}</b></p><p>Familias damnificadas: <b>${fmt(a.fd)}</b></p><p>${mini(a.e)}</p>` : `<p>Sin declaratorias</p>`) + `</button>`; }).join("");
+  $("gs").querySelectorAll("button:not([disabled])").forEach(b => b.onclick = () => { F.grp = F.grp === b.dataset.g ? null : b.dataset.g; pintar(); });
+  $("kn").textContent = "Un municipio con dos declaratorias cuenta una vez como municipio y dos veces como carpeta. El total general suma afectaciones por evento y puede incluir doble conteo (ver notas metodológicas).";
+}
+
+/* ===== PINTAR ===== */
+function pintar(){
+  capas.forEach(m => m.l.setStyle(estilo(m)));
+  const nc = Object.fromEntries(EST4.map(k => [k, decl.filter(d => d.m && d.k === k).length]));
+  nc.sin = capas.filter(m => !m.ds.length).length;
+  $("lgi").innerHTML = ["orden", "proc", "obs", "noing", "sin"].map(k => `<button data-k="${k}" aria-pressed="${F.est === k}"><span class="sw" style="background:${ES[k].c}"></span>${ES[k].i} ${ES[k].t} (${nc[k]})</button>`).join("");
+  $("lgn").textContent = F.est || F.grp ? "Toque de nuevo para quitar el filtro" : `${capas.length - nc.sin} municipios · ${decl.filter(d => d.m).length} carpetas. Color = carpeta más atrasada. Cifras: carpetas; Sin declaratoria: municipios`;
+  $("lgi").querySelectorAll("button").forEach(b => b.onclick = () => { F.est = F.est === b.dataset.k ? null : b.dataset.k; pintar(); });
+  consol();
+  const v = filas();
+  $("tb").innerHTML = !v.length ? `<div class="vacio">No hay carpetas con los filtros actuales.</div>` :
+    `<table><thead><tr><th>Provincia</th><th>Municipio</th><th>Estado de carpeta</th><th>Evento adverso</th><th>Comunidades afectadas</th><th>Familias afectadas</th><th>Familias damnificadas</th><th>Ley o decreto y fecha de promulgación</th><th>Vigencia</th><th>Fecha de ingreso (DGR)</th></tr></thead><tbody>` +
+    v.map(d => `<tr><td data-l="Provincia">${esc(d.m.prov)}</td><td data-l="Municipio"><button data-c="${d.m.cod}">${esc(d.m.mun)}</button>${det(d)}</td><td data-l="Estado">${badge(d.k)}</td><td data-l="Evento">${d.ev ? esc(d.ev) : "—"}<small>${esc(gT(d.g))}</small></td><td data-l="Comunidades">${fmt(d.com)}</td><td data-l="Fam. afectadas">${fmt(d.fa)}</td><td data-l="Fam. damnificadas">${fmt(d.fd)}</td><td data-l="Ley o decreto">${esc(ley(d))}</td><td data-l="Vigencia">${d.vig ? esc(d.vig) : "—"}${vig(d)}</td><td data-l="Ingreso DGR">${ingreso(d)}</td></tr>`).join("") + `</tbody></table>`;
+  $("tb").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const m = capas.find(x => x.cod === b.dataset.c); $("hero").scrollIntoView();
+    map.fitBounds(m.l.getBounds(), {maxZoom: 10, padding: [40, 40]}); m.l.openPopup();
+  });
+}
+const filas = () => decl.filter(d => d.m && okD(d)).sort((a, b) => a.m.prov.localeCompare(b.m.prov, "es") || a.m.mun.localeCompare(b.m.mun, "es") || a.g.localeCompare(b.g));
+
+/* ===== CONTROL DE CALIDAD ===== */
+function calidad(raw){
+  const q = [], lista = (a, t) => a.length && q.push(`${t}: ${[...new Set(a)].join(", ")}`);
+  lista(raw.filter(r => !r.m).map(r => r.MUNICIPIO || r.COD_INE || "(fila sin municipio)"), "Municipio no reconocido (no se dibuja ni se cuenta)");
+  lista(decl.filter(d => d.m && d.kBad).map(d => d.m.mun), "Estado de carpeta vacío o no reconocido (se muestra como No ingresada)");
+  lista(decl.filter(d => d.m && !d.gRaw).map(d => d.m.mun), "Sin grupo de evento (se cuenta en Otros eventos)");
+  lista(decl.filter(d => d.m && d.fa !== null && d.fd !== null && d.fd > d.fa).map(d => d.m.mun), "Familias damnificadas mayores que afectadas (verifique según el criterio EDAN)");
+  const seen = {}, dup = []; decl.filter(d => d.m).forEach(d => { const k = d.m.cod + "|" + d.g + "|" + norm(d.ley); if (seen[k]) dup.push(d.m.mun); seen[k] = 1; });
+  lista(dup, "Posible declaratoria duplicada (mismo municipio, grupo y norma)");
+  lista(decl.filter(d => d.m && [["fp", d.fp], ["fv", d.fvRaw], ["fr", d.fr]].some(([k, v]) => v && !fecha(v))).map(d => d.m.mun), "Fecha ilegible (use dd/mm/aaaa)");
+  $("qc").hidden = false; $("qcs").textContent = q.length ? `Control de calidad de datos: ${q.length} aviso${q.length > 1 ? "s" : ""}` : "Control de calidad de datos: sin avisos ✔";
+  $("qcl").innerHTML = q.length ? q.map(x => `<li>${esc(x)}</li>`).join("") : "<li>No se detectaron inconsistencias en la última carga.</li>";
+  if (q.length) $("qc").open = false;
+}
+
+/* ===== EXPORTAR ===== */
+function descargar(){
+  const H = ["Provincia", "Municipio", "Estado de carpeta", "Grupo de evento", "Evento adverso", "Comunidades afectadas", "Familias afectadas", "Familias damnificadas", "Afectaciones", "Necesidades principales", "Ley o decreto", "Fecha de promulgación", "Vigencia", "Fecha de vencimiento", "Fecha de ingreso (DGR)", "Fecha de reporte EDAN"];
+  const c = v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const L = [H.map(c).join(",")].concat(filas().map(d => [d.m.prov, d.m.mun, ES[d.k].t, gT(d.g), d.ev, d.com ?? "", d.fa ?? "", d.fd ?? "", d.af, d.nec, d.ley, d.fp, d.vig, d.fvRaw, d.fi, d.fr].map(c).join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + L.join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = "carpetas_declaratorias_" + fd(HOY).split("/").reverse().join("") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ===== CAPAS EXTRA (se definen en config.js → capasExtra) ===== */
+map.createPane("extra").style.zIndex = 450;
+(CONFIG.capasExtra || []).forEach(c => {
+  const lin = c.tipo !== "poligono";
+  fetch(c.archivo).then(r => { if (!r.ok) throw 0; return r.json(); }).then(g => {
+    const capa = L.geoJSON(g, {pane: "extra", interactive: lin,
+      style: {color: c.color || "#2a7f8f", weight: c.grosor || (lin ? 1.5 : 1.2), opacity: .9, fill: false, dashArray: c.guiones || null},
+      onEachFeature: (f, l) => { const n = lin && c.campoNombre && f.properties && f.properties[c.campoNombre]; if (n) l.bindTooltip(esc(n), {sticky: true}); }});
+    ctl.addOverlay(capa, c.nombre); if (c.activa) capa.addTo(map);
+    if (c.fuente) $("fcapas").innerHTML += `<p><b>Capa ${esc(c.nombre)}:</b> ${esc(c.fuente)}</p>`;
+  }).catch(() => console.warn("No se pudo cargar la capa " + c.archivo));
+});
+
+/* ===== CARGA ===== */
+Promise.all([fetch(CONFIG.geojson).then(r => { if (!r.ok) throw 0; return r.json(); }), cargarCSV([[CONFIG.csv_url, "hoja en línea"], [CONFIG.csv_local, "copia de respaldo"]], "MUNICIPIO")]).then(([gj, res]) => {
+  const o = $("orig"), pc = {}, pn = {};
+  if (res.n === "hoja en línea") o.textContent = "Datos: hoja en línea";
+  else { o.textContent = CONFIG.csv_url ? "⚠ No se pudo leer la hoja en línea: se muestra la copia de respaldo" : "Datos: copia de respaldo (falta csv_url en config.js)"; o.style.background = "#fff3d6"; o.style.borderColor = "#e0a030"; }
+  L.geoJSON(gj, {
+    style: {weight: .6},
+    onEachFeature: (f, l) => {
+      const p = f.properties, m = {cod: p.COD_INE, mun: p.MUNICIPIO, prov: p.PROVINCIA, ds: [], l};
+      capas.push(m); pc[m.cod] = m; pn[norm(m.mun)] = m;
+      l.bindPopup(() => popup(m), {maxWidth: 300});
+    }
+  }).addTo(map);
+  const raw = res.d.map(r => ({...r, m: pc[String(r.COD_INE || "").padStart(6, "0")] || pn[norm(r.MUNICIPIO)] || null}));
+  raw.forEach(r => {
+    if (!r.m) return;
+    const k = clave(r.ESTADO_CARPETA), d = {m: r.m, k: k || "noing", kBad: !k, gRaw: r.GRUPO_EVENTO, g: grupoDe(r.GRUPO_EVENTO), ev: r.EVENTO_ADVERSO,
+      com: num(r.COMUNIDADES_AFECTADAS), fa: num(r.FAMILIAS_AFECTADAS), fd: num(r.FAMILIAS_DAMNIFICADAS), af: r.AFECTACIONES, nec: r.NECESIDADES_PRINCIPALES,
+      ley: r.LEY_DECRETO, fp: r.FECHA_PROMULGACION, vig: r.VIGENCIA, fvRaw: r.FECHA_VENCIMIENTO, fv: fecha(r.FECHA_VENCIMIENTO), fi: r.FECHA_INGRESO_DGR, fr: r.FECHA_REPORTE_EDAN};
+    r.m.ds.push(d); decl.push(d);
+  });
+  capas.forEach(m => { if (m.ds.length) m.l.bindTooltip(esc(m.mun) + (m.ds.length > 1 ? " (" + m.ds.length + ")" : ""), {permanent: true, direction: "center", className: "lbl"}); });
+  const fr = decl.map(d => fecha(d.fr)).filter(Boolean), cd = fr.length ? fd(new Date(Math.max(...fr))) : CONFIG.corte;
+  $("corte").textContent = "Corte de información: " + cd;
+  $("pr").innerHTML = `<h1>${esc(CONFIG.titulo)}</h1>${esc(CONFIG.subtitulo)} · Corte de información: ${esc(cd)}<br>${DS.map(D => esc(D.numero) + " (" + esc(D.fecha) + ", vigencia hasta " + esc(D.vigencia) + ")").join(" · ")}`;
+  map.fitBounds(L.featureGroup(capas.map(m => m.l)).getBounds(), {padding: [10, 10]});
+  [...new Set(capas.map(m => m.prov))].sort((a, b) => a.localeCompare(b, "es")).forEach(p => $("fp").add(new Option(p, p)));
+  $("fp").onchange = e => { F.prov = e.target.value; pintar(); };
+  $("q").oninput = e => { F.q = e.target.value; pintar(); };
+  $("bcsv").onclick = descargar; $("bprt").onclick = () => window.print();
+  calidad(raw); pintar();
+}).catch(() => {
+  $("tb").innerHTML = `<div class="vacio">No se pudo cargar ${esc(CONFIG.geojson)}. Publique el sitio por HTTP (GitHub Pages) y no abra el archivo directamente.</div>`;
+  map.setView([-17.8, -61.5], 6);
+});
+</script>
+</body>
+</html>
