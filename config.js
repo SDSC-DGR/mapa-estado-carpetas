@@ -11,7 +11,7 @@ const CONFIG = {
       vigencia: "30 / dic / 2026",
       venceISO: "2026-12-30",           // para calcular los días restantes
       objeto: "Declaratoria de Emergencia Departamental por Variaciones Climáticas y Múltiples Eventos Adversos.",
-      norma: "Carpetas revisadas en base a la Ley N° 602 de Gestión de Riesgos y DS N° 2342, art. 63 (documentación de respaldo)"
+      norma: "Carpetas revisadas conforme Ley N° 602 de Gestión de Riesgos y DS N° 2342, art. 63 (documentación de respaldo)"
     }
   ],
   geojson: "municipios.geojson",
