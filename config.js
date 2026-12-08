@@ -7,15 +7,15 @@ const CONFIG = {
   decretos: [
     {
       numero: "Decreto Departamental N° 548/2026",
-      fecha: "28 / sep / 2026",
+      fecha: "Promulgación 28 / sep / 2026",
       vigencia: "30 / dic / 2026",
       venceISO: "2026-12-30",           // para calcular los días restantes
       objeto: "Declaratoria de Emergencia Departamental por Variaciones Climáticas y Múltiples Eventos Adversos.",
-      norma: "Ley N° 602 de Gestión de Riesgos y DS N° 2342, art. 63 (documentación de respaldo)"
+      norma: "Carpetas revisadas en base a la Ley N° 602 de Gestión de Riesgos y DS N° 2342, art. 63 (documentación de respaldo)"
     }
   ],
   geojson: "municipios.geojson",
-  csv_url: "",                          // PEGUE AQUÍ el enlace CSV publicado de la hoja "Declaratorias"
+  csv_url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ229IdUFma2bmK9ZFE3cYbs8skgZCK0da4uOrU-addgA7jIeYMVOE55D-JkmRj_A/pub?gid=1470171797&single=true&output=csv",                          // PEGUE AQUÍ el enlace CSV publicado de la hoja "Declaratorias"
   csv_local: "declaratorias.csv",       // copia de respaldo
   alertaDias: 30,                       // días antes del vencimiento para mostrar la alerta
   /* Grupos de evento: "re" se compara con el valor de GRUPO_EVENTO de la hoja */
